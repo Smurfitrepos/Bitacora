@@ -572,6 +572,10 @@
       try {
         const data = await api({ action: 'getCatalogos' });
         if (data.ok) {
+          if (data.listas) {
+            localStorage.setItem('bitacora_listas_v1', JSON.stringify(data.listas));
+            aplicarListas(data.listas);
+          }
           if (Array.isArray(data.arbol) && data.arbol.length) {
             state.arbol = data.arbol;
             localStorage.setItem(STORAGE_KEY_ARBOL, JSON.stringify(data.arbol));
@@ -588,6 +592,20 @@
         console.warn('Sin conexión con catálogos:', err);
       }
     }
+
+    // Tipo de paro y especialidad desde la hoja Arbol (columnas F y G)
+    function aplicarListas(l) {
+      const poner = (id, vals, primera) => {
+        const s = document.getElementById(id), v = s.value;
+        if (!vals || !vals.length) return;
+        s.innerHTML = (primera === null ? '' : `<option value="">${primera}</option>`) + vals.map(x => `<option>${esc(x)}</option>`).join('');
+        if (vals.includes(v)) s.value = v;
+      };
+      poner('tipoParo', l.tipos, null);
+      poner('fTipo', l.tipos, 'Todos');
+      poner('especialidad', l.especialidades, 'Seleccionar');
+    }
+    aplicarListas(JSON.parse(localStorage.getItem('bitacora_listas_v1') || '{}'));
 
     // Cascada Sección -> Máquina -> Parte
     const selSeccion = document.getElementById('seccion');
