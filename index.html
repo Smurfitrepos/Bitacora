@@ -10,12 +10,18 @@
   <meta name="theme-color" content="#001f5b" />
   <link rel="apple-touch-icon" href="icono-180.png" />
 <style>
-.dcard{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;color:#e2e8f0;font-size:13px}
-.dcard h3{font-weight:700;color:#60a5fa;margin-bottom:8px}.dcard small{color:#94a3b8}
+.dcard{background:#fff;border:1px solid #D5DAE5;border-radius:16px;padding:14px;color:#001F5B;font-size:13px;min-width:0}
+.dcard h3{font-weight:800;font-size:16px}.dcard small{color:#5B6478}.dcard summary{font-weight:700}
+.dhead{background:#001F5B;color:#fff;border-radius:16px;padding:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.dhead h2{font-size:22px;font-weight:800}.dhead span{color:#0AB2FE;font-weight:800;font-size:12px}
 .dgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.dgrid.dos{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
-.dcard label{display:block}.dcard input,.dcard select{display:block;width:100%;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:6px 8px;color:#fff;color-scheme:dark}
-.dnum{font-size:26px;font-weight:800}.dfila{display:flex;justify-content:space-between;gap:8px;margin-top:8px}.dbar{height:10px;border-radius:5px;background:#3b82f6}
-.dcard table{width:100%;margin-bottom:10px}.dcard td,.dcard th{padding:6px;text-align:left;border-bottom:1px solid #1e293b}
+.dcard label{display:block}.dcard input,.dcard select{display:block;width:100%;background:#fff;border:1px solid #D5DAE5;border-radius:8px;padding:6px 8px;color:#001F5B;color-scheme:light}
+.dnum{font-size:28px;font-weight:800}.dfila{display:flex;justify-content:space-between;gap:8px;margin-top:8px}.dbar{height:14px;border-radius:4px}
+.dpar{display:grid;grid-template-columns:minmax(80px,1.2fr) 2fr auto 38px;gap:8px;align-items:center;margin:8px 0;font-size:12px}
+.dcols{position:relative;display:flex;align-items:flex-end;gap:4px;height:200px;margin:8px 0;overflow-x:auto}
+.dcols>div{flex:1;min-width:28px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:11px}.dcols i{display:block;margin:0 15%}.dcols span{height:18px;white-space:nowrap}
+.dcols hr{position:absolute;left:0;right:0;border:0;border-top:2px dashed #B91C1C}
+.dcard table{width:100%;margin-bottom:10px}.dcard td,.dcard th{padding:6px;text-align:left;border-bottom:1px solid #D5DAE5}
+@media(min-width:900px){.dancho{grid-column:span 1}}
 </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-blue-500/30">
@@ -324,12 +330,18 @@
     </section>
 
     <section id="tab-dash" class="hidden space-y-4">
+      <div class="dhead"><h2>Dashboard de paros</h2><span>SMURFIT WESTROCK</span></div>
       <div id="dFiltros" class="dgrid dcard"><label>Desde<input id="fDesde" type="datetime-local"></label><label>Hasta<input id="fHasta" type="datetime-local"></label><label>Turno<select id="fTurno"><option value="">Todos</option><option value="Mañana">Mañana</option><option value="Tarde">Tarde</option><option value="Noche">Noche</option></select></label><label>Sección<select id="fSeccion"></select></label><label>Máquina<select id="fMaquina"></select></label><label>Tipo de paro<select id="fTipo"><option value="">Todos</option><option value="Falla no planificada">Falla no planificada</option><option value="Planificado">Planificado</option><option value="Externo">Externo</option></select></label></div>
-      <div id="dAviso" class="dcard" style="color:#fcd34d"></div>
+      <div id="dAviso" class="dcard" style="color:#92400E;background:#FFF8EB"></div>
       <div id="dKpis" class="dgrid"></div>
       <div id="dGraficos" class="dgrid dos"></div>
-      <div class="dcard" style="overflow-x:auto"><h3>Incidencias críticas</h3><table><thead><tr><th>Folio ART</th><th>Máquina · parte</th><th>Duración</th><th>Técnicos</th><th>Conforme</th><th>Checklist</th></tr></thead><tbody id="dTabla"></tbody></table><button type="button" id="btnCsv" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm">Exportar CSV (Excel)</button></div>
-      <details class="dcard"><summary>Horas programadas por máquina</summary><div id="dHoras"></div></details>
+      <div class="dcard" style="overflow-x:auto"><h3>Incidencias críticas</h3><table><thead><tr><th>Folio ART</th><th>Máquina · parte</th><th>Duración</th><th>Técnicos</th><th>Conforme</th><th>Checklist</th><th>Estado</th></tr></thead><tbody id="dTabla"></tbody></table><button type="button" id="btnCsv" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm">Exportar CSV (Excel)</button></div>
+      <details id="dAdmin" class="dcard hidden"><summary>Administrador: horas programadas</summary>
+        <div class="dgrid"><label>Máquina<input id="aMaq" list="aLista"></label><label>Sección<input id="aSec" placeholder="Solo si es nueva"></label><label>Meta disp. %<input id="aMeta" type="number" placeholder="Sin cambio"></label></div><datalist id="aLista"></datalist>
+        <div class="dgrid"><label>Lun<input class="aDia" type="number" min="0" max="24" step="0.5"></label><label>Mar<input class="aDia" type="number" min="0" max="24" step="0.5"></label><label>Mié<input class="aDia" type="number" min="0" max="24" step="0.5"></label><label>Jue<input class="aDia" type="number" min="0" max="24" step="0.5"></label><label>Vie<input class="aDia" type="number" min="0" max="24" step="0.5"></label><label>Sáb<input class="aDia" type="number" min="0" max="24" step="0.5"></label><label>Dom<input class="aDia" type="number" min="0" max="24" step="0.5"></label></div><p><button type="button" id="aGuardar" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm">Guardar semana</button></p>
+        <h3>Cambio para una fecha</h3><div class="dgrid"><label>Fecha<input id="aFecha" type="date"></label><label>Horas<input id="aHoras" type="number" min="0" max="24"></label><label>Motivo<input id="aMotivo"></label></div>
+        <p><button type="button" id="aExc" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm">Guardar fecha</button></p>
+      </details>
     </section>
 
     <!-- TAB 2: HISTORIAL -->
@@ -572,6 +584,10 @@
       try {
         const data = await api({ action: 'getCatalogos' });
         if (data.ok) {
+          if (data.horas) {
+            horasCfg = data.horas;
+            localStorage.setItem(KEY_HORAS, JSON.stringify(data.horas));
+          }
           if (data.listas) {
             localStorage.setItem('bitacora_listas_v1', JSON.stringify(data.listas));
             aplicarListas(data.listas);
@@ -954,8 +970,9 @@
     });
 
     // ---- Historial 24 h y Dashboard ----
-    const TURNO_DIA = 864e5, KEY_HORAS = 'bitacora_horas_maquina_v1';
-    let horasCfg = JSON.parse(localStorage.getItem(KEY_HORAS) || '{"meta":95,"m":{}}');
+    const TURNO_DIA = 864e5, KEY_HORAS = 'bitacora_horas_excel_v1';
+    // Solo lectura: se editan en las hojas Maquinas y Excepciones
+    let horasCfg = JSON.parse(localStorage.getItem(KEY_HORAS) || '{"meta":95,"m":{},"ex":{}}');
 
     // Une lo que llega de Sheets con lo guardado en este equipo
     function datos() {
@@ -1007,21 +1024,54 @@
         if (!h) return 0;
         for (let d = new Date(desde); d < hasta; d.setHours(24, 0, 0, 0)) {
           const fin = new Date(d); fin.setHours(24, 0, 0, 0);
-          t += h[(d.getDay() + 6) % 7] * (Math.min(fin, hasta) - d) / TURNO_DIA;
+          t += (horasCfg.ex?.[m]?.[d.toLocaleDateString('sv')] ?? h[(d.getDay() + 6) % 7]) * (Math.min(fin, hasta) - d) / TURNO_DIA;
         }
       }
       return t;
     }
-    function barras(titulo, lista, clave) {
+    const N = '#001F5B', CEL = '#0AB2FE', NAR = '#B45309', ROJO = '#B91C1C';
+    const hrs = m => (m / 60).toFixed(1) + ' h';
+    const tarjeta = (titulo, sub, cuerpo, ancho) => `<div class="dcard${ancho ? ' dancho' : ''}"><h3>${titulo}</h3><small>${sub}</small>${cuerpo}</div>`;
+    function grupos(lista, clave) {
       const g = {};
       lista.forEach(r => { const k = clave(r); g[k] = g[k] || [0, 0]; g[k][0] += min(r); g[k][1]++; });
-      const f = Object.entries(g).sort((a, b) => b[1][0] - a[1][0]).slice(0, 8);
-      const total = suma(lista, min) || 1, max = f[0]?.[1][0] || 1;
+      return Object.entries(g).sort((a, b) => b[1][0] - a[1][0]);
+    }
+    function pareto(titulo, sub, f, total) {
       let ac = 0;
-      return `<div class="dcard"><h3>${titulo}</h3>` + (f.map(([k, [m, n]]) => {
+      return tarjeta(titulo, sub, f.slice(0, 8).map(([k, [m, n]]) => {
         ac += m;
-        return `<div class="dfila"><span>${esc(k)}</span><b>${hhmm(m)} · ${n} ev · acum. ${Math.round(ac / total * 100)}%</b></div><div class="dbar" style="width:${m / max * 100}%"></div>`;
-      }).join('') || 'Sin datos') + '</div>';
+        // naranjo: muchos paros cortos
+        const micro = n >= 5 && m / n < 15;
+        return `<div class="dpar"><span>${esc(k)}</span><div><div class="dbar" style="width:${m / (f[0][1][0] || 1) * 100}%;background:${micro ? NAR : N}"></div></div><b>${hrs(m)} · ${n} ev</b><small>${Math.round(ac / (total || 1) * 100)} %</small></div>`;
+      }).join('') + `<small>Columna derecha: % acumulado · <b style="color:${NAR}">■</b> microparada frecuente</small>`);
+    }
+    function tendencia(lista, desde, hasta, maximo) {
+      const dias = [];
+      for (let d = new Date(desde); d <= hasta && dias.length < 400; d.setDate(d.getDate() + 1)) dias.push(d.toLocaleDateString('sv'));
+      const col = { 'Mañana': CEL, 'Tarde': '#5B7BC0', 'Noche': N };
+      const datosDia = dias.slice(-31).map(k => {
+        const del = lista.filter(r => momento(r).toLocaleDateString('sv') === k);
+        return { k, t: suma(del, min), turnos: Object.keys(col).map(n => [n, suma(del.filter(r => r.turno === n), min)]) };
+      });
+      const tope = Math.max(1, maximo || 0, ...datosDia.map(d => d.t));
+      const pico = datosDia.reduce((x, d) => d.t > x.t ? d : x, { t: 0 });
+      const px = m => m / tope * 150;
+      const mayor = pico.t ? [...pico.turnos].sort((x, y) => y[1] - x[1])[0] : null;
+      const nombre = k => new Date(k + 'T12:00').toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric' });
+      return tarjeta(pico.t ? `Pico del ${nombre(pico.k)}: turno ${mayor[0].toLowerCase()}, ${hrs(mayor[1])}` : 'Sin paros en el período', 'Horas de paro por día y turno',
+        `<div class="dcols">${datosDia.map(d => `<div><b style="color:${maximo && d.t > maximo ? ROJO : N}">${d.t ? (d.t / 60).toFixed(1) : ''}</b>${[...d.turnos].reverse().map(([n, m]) => `<i style="height:${px(m)}px;background:${col[n]}"></i>`).join('')}<span>${nombre(d.k)}</span></div>`).join('')}${maximo ? `<hr style="bottom:${18 + px(maximo)}px">` : ''}</div>` +
+        `<small>${Object.entries(col).map(([n, c]) => `<b style="color:${c}">■</b> ${n}`).join(' ')}${maximo ? ` · <b style="color:${ROJO}">- - -</b> máximo diario para cumplir la meta: ${hrs(maximo)}` : ''}</small>`, true);
+    }
+    function espera(lista) {
+      const bod = r => Math.min(min(r), Number(r.tiempoBodegaMin) || 0);
+      const f = grupos(lista, r => r.especialidad || 'Sin especialidad');
+      const total = suma(lista, min), tope = f[0]?.[1][0] || 1;
+      return tarjeta(total ? `${Math.round(suma(lista, bod) / total * 100)} % del tiempo de falla es espera` : 'Sin fallas en el período', 'Fallas no planificadas · azul reparación, naranjo bodega',
+        f.map(([k, [m]]) => {
+          const e = suma(lista.filter(r => (r.especialidad || 'Sin especialidad') === k), bod);
+          return `<div class="dfila"><b>${esc(k)}</b><span>${hrs(m - e)} reparando + ${hrs(e)} esperando</span></div><div style="display:flex"><div class="dbar" style="width:${(m - e) / tope * 100}%;background:${N}"></div><div class="dbar" style="width:${e / tope * 100}%;background:${NAR}"></div></div>`;
+        }).join(''));
     }
 
     let filtrados = [];
@@ -1035,6 +1085,8 @@
       };
       opciones('fSeccion', [...new Set(state.arbol.map(r => r.seccion))]);
       opciones('fMaquina', maquinas);
+      $('dAdmin').classList.toggle('hidden', sesion?.rol !== 'admin');
+      $('aLista').innerHTML = maquinas.map(x => `<option value="${esc(x)}"></option>`).join('');
       const desde = new Date($('fDesde').value), hasta = new Date($('fHasta').value);
       const [turno, sec, maq, tipo] = ['fTurno', 'fSeccion', 'fMaquina', 'fTipo'].map(i => $(i).value);
       filtrados = todos.filter(r => {
@@ -1049,38 +1101,56 @@
       const disp = tprog ? Math.max(0, 100 * (1 - down / 60 / tprog)) : null;
       const veces = {};
       filtrados.forEach(r => { const k = r.maquina + '|' + (r.parte || ''); veces[k] = (veces[k] || 0) + 1; });
-      const kpi = (t, v, s, mal) => `<div class="dcard"><small>${t}</small><div class="dnum" ${mal ? 'style="color:#fb7185"' : ''}>${v}</div><small>${s}</small></div>`;
+      const kpi = (t, v, s, mal) => `<div class="dcard" style="border-top:5px solid ${mal ? ROJO : N}"><small>${t}</small><div class="dnum" style="color:${mal ? ROJO : N}">${v}</div><small>${s}</small></div>`;
       $('dKpis').innerHTML =
-        kpi('Disponibilidad', disp == null ? '—' : disp.toFixed(1) + '%', disp == null ? 'Faltan horas, o quita turno/tipo' : 'Meta ' + horasCfg.meta + '%', disp != null && disp < horasCfg.meta) +
+        kpi('Disponibilidad', disp == null ? '—' : disp.toFixed(1) + '%', disp == null ? 'Faltan horas en el Excel, o quita turno/tipo' : 'Meta ' + horasCfg.meta + '%', disp != null && disp < horasCfg.meta) +
         kpi('Downtime', (down / 60).toFixed(2) + ' h', hhmm(down)) +
         kpi('MTTR', fallas.length ? Math.round(suma(fallas, min) / fallas.length) + ' min' : '—', 'Fallas no planificadas') +
         kpi('MTBF', tprog && fallas.length ? ((tprog - down / 60) / fallas.length).toFixed(1) + ' h' : '—', 'Tiempo operativo / fallas') +
         kpi('Eventos / repetidos', filtrados.length + ' / ' + suma(Object.values(veces), n => n - 1), 'Misma máquina y parte en el período');
-      const porDia = {};
-      filtrados.forEach(r => { const k = momento(r).toLocaleDateString('sv'); (porDia[k] = porDia[k] || []).push(r); });
-      const tope = Math.max(1, ...Object.values(porDia).map(a => suma(a, min)));
       const pend = state.registros.filter(r => !r.sincronizado).length;
-      const bod = suma(filtrados, r => Math.min(min(r), Number(r.tiempoBodegaMin) || 0));
-      $('dAviso').textContent = `Integridad: ${pend} pendiente(s) de sincronizar · ${filtrados.filter(r => !r.tipoParo).length} sin tipo de paro.`;
+      $('dAviso').textContent = `⚠ Integridad: ${pend} pendiente(s) de sincronizar · ${filtrados.filter(r => !r.tipoParo).length} sin tipo de paro.`;
+      const porEquipo = grupos(filtrados, r => r.maquina + ' · ' + (r.parte || '-')), porEsp = grupos(filtrados, r => r.especialidad || 'Sin especialidad');
+      let ac = 0, n = 0;
+      while (n < porEquipo.length && ac < down * 0.7) ac += porEquipo[n++][1][0];
+      // máximo de paro por día según la meta y las horas programadas
+      const dias = Math.max(1, (hasta - desde) / TURNO_DIA);
+      const maximo = tprog ? tprog / dias * (1 - horasCfg.meta / 100) * 60 : 0;
       $('dGraficos').innerHTML =
-        barras('Pareto por máquina · parte', filtrados, r => r.maquina + ' · ' + (r.parte || '-')) +
-        barras('Pareto por especialidad', filtrados, r => r.especialidad || 'Sin especialidad') +
-        '<div class="dcard"><h3>Tendencia diaria por turno</h3>' + Object.keys(porDia).sort().map(k => {
-          const t = {};
-          porDia[k].forEach(r => t[r.turno || '-'] = (t[r.turno || '-'] || 0) + min(r));
-          return `<div class="dfila"><span>${k}</span><b>${Object.entries(t).map(([n, m]) => esc(n) + ' ' + hhmm(m)).join(' · ')}</b></div><div class="dbar" style="width:${suma(porDia[k], min) / tope * 100}%"></div>`;
-        }).join('') + '</div>' +
-        `<div class="dcard"><h3>Reparación vs. espera en bodega</h3><div class="dfila"><span>Reparación neta</span><b>${hhmm(down - bod)}</b></div><div class="dbar" style="width:${down ? (down - bod) / down * 100 : 0}%"></div><div class="dfila"><span>Espera bodega</span><b>${hhmm(bod)}</b></div><div class="dbar" style="background:#f59e0b;width:${down ? bod / down * 100 : 0}%"></div></div>`;
+        pareto(down ? `${n} equipo(s) explican el ${Math.round(ac / down * 100)} % del paro` : 'Sin paros en el filtro', 'Pareto por máquina y parte · horas, eventos', porEquipo, down) +
+        pareto(down ? `${esc(porEsp[0][0])} es la primera causa: ${Math.round(porEsp[0][1][0] / down * 100)} %` : 'Sin causas que mostrar', 'Pareto por especialidad', porEsp, down) +
+        tendencia(filtrados, desde, hasta, maximo) + espera(fallas);
       const chk = r => r.checklist ? [r.checklist.limpieza === 'Sí', r.checklist.sinLubricantes === 'Sí', r.checklist.operativa === 'No', r.checklist.retiroBloqueos === 'Sí'].filter(Boolean).length : null;
       $('dTabla').innerHTML = filtrados.filter(r => r.recepcion === 'No' || (chk(r) != null && chk(r) < 4))
         .sort((a, b) => min(b) - min(a)).slice(0, 15)
-        .map(r => `<tr>${[r.folioArt, r.maquina + ' · ' + (r.parte || '-'), hhmm(min(r)), [].concat(r.personal || []).join(', '), r.recepcion, chk(r) == null ? '-' : chk(r) + '/4'].map(v => `<td>${esc(v || '-')}</td>`).join('')}</tr>`).join('')
-        || '<tr><td colspan="6">Sin incidencias críticas en el filtro.</td></tr>';
-      if (!$('dHoras').contains(document.activeElement)) {
-        $('dHoras').innerHTML = `<label class="dfila">Meta de disponibilidad % <input id="dMeta" type="number" value="${horasCfg.meta}"></label>` +
-          maquinas.map(m => `<label class="dfila">Máquina ${esc(m)} <input data-m="${esc(m)}" placeholder="Lun,…,Dom: 16,16,16,16,16,8,0" value="${(horasCfg.m[m] || []).join(',')}"></label>`).join('');
+        .map(r => `<tr>${[r.folioArt, r.maquina + ' · ' + (r.parte || '-'), hhmm(min(r)), [].concat(r.personal || []).join(', '), r.recepcion, chk(r) == null ? '-' : chk(r) + '/4', veces[r.maquina + '|' + (r.parte || '')] > 1 ? 'Recurrente' : 'Abierta'].map(v => `<td>${esc(v || '-')}</td>`).join('')}</tr>`).join('')
+        || '<tr><td colspan="7">Sin incidencias críticas en el filtro.</td></tr>';
+    }
+    async function guardarHoras(datosHoras) {
+      try {
+        const data = await api({ action: 'saveHoras', maquina: $('aMaq').value.trim(), ...datosHoras });
+        if (!data.ok) return showToast(data.error || 'No se pudo guardar', 'warn');
+        horasCfg = data.horas;
+        localStorage.setItem(KEY_HORAS, JSON.stringify(horasCfg));
+        renderDash();
+        showToast('Guardado en el Excel.');
+      } catch (err) {
+        showToast('Sin conexión: no se guardó.', 'warn');
       }
     }
+    $('aMaq').addEventListener('change', () => {
+      const h = horasCfg.m[$('aMaq').value.trim()];
+      document.querySelectorAll('.aDia').forEach((el, i) => el.value = h ? h[i] : '');
+    });
+    $('aGuardar').addEventListener('click', () => guardarHoras({
+      seccion: $('aSec').value.trim(), meta: $('aMeta').value,
+      dias: [...document.querySelectorAll('.aDia')].map(el => el.value)
+    }));
+    $('aExc').addEventListener('click', () => {
+      if (!$('aFecha').value) return showToast('Elige la fecha.', 'warn');
+      guardarHoras({ fecha: $('aFecha').value, horas: $('aHoras').value, motivo: $('aMotivo').value.trim() });
+    });
+
     function exportar() {
       const cols = ['folioArt', 'turno', 'seccion', 'maquina', 'parte', 'tipoParo', 'especialidad', 'horaInicio', 'horaTermino', 'tiempoIntervencionMin', 'tiempoBodegaMin', 'descripcion'];
       const celda = v => '"' + String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
@@ -1095,16 +1165,6 @@
     $('fHasta').value = local(new Date(Date.now() + 6e4));
     $('dFiltros').addEventListener('change', renderDash);
     $('btnCsv').addEventListener('click', exportar);
-    $('dHoras').addEventListener('change', e => {
-      if (e.target.id === 'dMeta') horasCfg.meta = Number(e.target.value) || 95;
-      else {
-        const v = e.target.value.split(',').map(s => s.trim() === '' ? NaN : Number(s));
-        if (v.length === 7 && v.every(n => n >= 0 && n <= 24)) horasCfg.m[e.target.dataset.m] = v;
-        else { delete horasCfg.m[e.target.dataset.m]; if (e.target.value) showToast('Escribe 7 números de 0 a 24, separados por coma.', 'warn'); }
-      }
-      localStorage.setItem(KEY_HORAS, JSON.stringify(horasCfg));
-      renderDash();
-    });
 
     // Init
     if (sesion) {
