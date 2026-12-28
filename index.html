@@ -301,10 +301,6 @@
               <label for="operador" class="block text-xs font-medium text-slate-300 mb-1">Nombre del Operador *</label>
               <input id="operador" type="text" required placeholder="Nombre completo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500" />
             </div>
-            <div>
-              <label for="rutOperador" class="block text-xs font-medium text-slate-300 mb-1">RUT del Operador *</label>
-              <input id="rutOperador" type="text" required placeholder="Ej: 12.345.678-9" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500" />
-            </div>
           </div>
 
           <!-- Firma -->
@@ -346,9 +342,25 @@
 
     <!-- TAB 2: HISTORIAL -->
     <section id="tab-history" class="hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <div id="hFiltros" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-blue-400">Revisión de paros (administrador)</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <label class="block text-xs font-medium text-slate-300">Desde<input id="hDesde" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></label>
+          <label class="block text-xs font-medium text-slate-300">Hasta<input id="hHasta" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></label>
+          <label class="block text-xs font-medium text-slate-300">Turno<select id="hTurno" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select></label>
+          <label class="block text-xs font-medium text-slate-300">Sección<select id="hSeccion" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select></label>
+          <label class="block text-xs font-medium text-slate-300">Máquina<select id="hMaquina" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select></label>
+          <label class="block text-xs font-medium text-slate-300">Tipo de paro<select id="hTipo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select></label>
+          <label class="block text-xs font-medium text-slate-300">Persona<select id="hPersona" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select></label>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="hBuscar" class="px-4 py-2 rounded-lg bg-blue-600 text-sm font-semibold text-white">Buscar paros</button>
+          <button type="button" id="hLimpiar" class="px-4 py-2 rounded-lg border border-slate-700 text-sm text-slate-200">Volver a últimas 24 h</button>
+        </div>
+      </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-blue-400 uppercase tracking-wider">Paros de las últimas 24 horas</h2>
+          <div><h2 id="hTitulo" class="text-sm font-bold text-blue-400 uppercase tracking-wider">Paros de las últimas 24 horas</h2><p id="hTotal" class="text-sm text-white"></p></div>
           <button type="button" id="btnRefreshHistory" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 font-medium">
             Actualizar
           </button>
@@ -361,7 +373,10 @@
                 <th class="px-4 py-2.5 whitespace-nowrap">Turno</th>
                 <th class="px-4 py-2.5 whitespace-nowrap">Sección</th>
                 <th class="px-4 py-2.5 whitespace-nowrap">Máquina</th>
-                <th class="px-4 py-2.5">Descripción de Falla</th>
+                <th class="px-4 py-2.5 whitespace-nowrap">Tipo de paro</th>
+                <th class="px-4 py-2.5 whitespace-nowrap">Personal</th>
+                <th class="px-4 py-2.5 whitespace-nowrap">Duración</th>
+                <th class="px-4 py-2.5 whitespace-nowrap">Descripción de Falla</th>
               </tr>
             </thead>
             <tbody id="historyList" class="divide-y divide-slate-800/80"></tbody>
@@ -436,6 +451,7 @@
       $('loginScreen').classList.add('hidden');
       $('btnUsers').classList.toggle('hidden', sesion.rol !== 'admin');
       updateOnlineStatus();
+      renderHistory();
       setTimeout(resizeFirmaCanvas, 50);
     }
 
@@ -773,49 +789,7 @@
     window.addEventListener('pointerup', () => { dibujando = false; });
     document.getElementById('btnClearFirma').addEventListener('click', clearFirmaCanvas);
 
-    // Validación y formato de RUT chileno (Módulo 11)
-    function limpiarRut(rut) {
-      return String(rut || '').replace(/[^0-9kK]/g, '').toUpperCase();
-    }
-    function validarRutChileno(rut) {
-      const clean = limpiarRut(rut);
-      if (clean.length < 2) return false;
-      const cuerpo = clean.slice(0, -1);
-      const dvIngresado = clean.slice(-1);
-      if (!/^\d+$/.test(cuerpo) || parseInt(cuerpo, 10) < 1000000) return false;
-      let suma = 0;
-      let multiplo = 2;
-      for (let i = cuerpo.length - 1; i >= 0; i--) {
-        suma += parseInt(cuerpo[i], 10) * multiplo;
-        multiplo = multiplo === 7 ? 2 : multiplo + 1;
-      }
-      const res = 11 - (suma % 11);
-      const dvEsperado = res === 11 ? '0' : res === 10 ? 'K' : String(res);
-      return dvIngresado === dvEsperado;
-    }
-    function formatearRut(rut) {
-      const clean = limpiarRut(rut);
-      if (clean.length < 2) return rut;
-      const cuerpo = clean.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      const dv = clean.slice(-1);
-      return `${cuerpo}-${dv}`;
-    }
-
-    const rutInput = document.getElementById('rutOperador');
-    rutInput.addEventListener('blur', () => {
-      const val = rutInput.value.trim();
-      if (!val) {
-        rutInput.className = 'w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white';
-        return;
-      }
-      if (validarRutChileno(val)) {
-        rutInput.value = formatearRut(val);
-        rutInput.className = 'w-full bg-slate-800 border border-emerald-500 rounded-lg px-3 py-2 text-sm text-white';
-      } else {
-        rutInput.className = 'w-full bg-slate-800 border border-rose-500 rounded-lg px-3 py-2 text-sm text-white';
-      }
-    });
-
+    
     // Badge de pendientes
     function updatePendingBadge() {
       const n = state.registros.filter(r => !r.sincronizado).length;
@@ -866,13 +840,6 @@
         return showToast('Selecciona Sí o No en Recibí Conforme.', 'warn');
       }
 
-      const rutRaw = rutInput.value.trim();
-      if (!validarRutChileno(rutRaw)) {
-        rutInput.focus();
-        rutInput.className = 'w-full bg-slate-800 border border-rose-500 rounded-lg px-3 py-2 text-sm text-white';
-        return showToast('RUT del operador inválido. Verifica el número y dígito verificador.', 'warn');
-      }
-
       const personal = [...document.querySelectorAll('.personal-input')]
         .map(el => el.value.trim())
         .filter(Boolean);
@@ -889,7 +856,6 @@
         personal,
         responsable: document.getElementById('responsable').value.trim(),
         operador: document.getElementById('operador').value.trim(),
-        rutOperador: formatearRut(rutRaw),
         recepcion,
         folioArt,
         permisoTrabajo: document.getElementById('permisoTrabajo').value.trim(),
@@ -985,8 +951,8 @@
     let horasCfg = JSON.parse(localStorage.getItem(KEY_HORAS) || '{"meta":95,"m":{},"ex":{}}');
 
     // Une lo que llega de Sheets con lo guardado en este equipo
-    function datos() {
-      const out = state.historialSheets.map(r => ({ ...r }));
+    function datos(base = state.historialSheets) {
+      const out = base.map(r => ({ ...r }));
       state.registros.forEach(l => {
         const i = out.findIndex(r => (r.id && r.id === l.id) || (r.folioArt && r.folioArt === l.folioArt && String(r.maquina) === String(l.maquina)));
         if (i >= 0) out[i] = { ...l, ...Object.fromEntries(Object.entries(out[i]).filter(([, v]) => v !== '' && v != null)) };
@@ -1015,17 +981,72 @@
     const hhmm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(Math.round(n % 60)).padStart(2, '0');
     const suma = (a, f) => a.reduce((s, x) => s + f(x), 0);
 
+    let busqueda = null; // resultado de la revisión del administrador
+    const duracion = n => n >= 60 ? `${Math.floor(n / 60)} h ${Math.round(n % 60)} min` : `${Math.round(n)} min`;
+    const personas = r => String([].concat(r.personal || []).join(',')).split(',').map(x => x.trim()).filter(Boolean);
+
+    function opciones(id, valores) {
+      const sel = $(id), actual = sel.value;
+      sel.innerHTML = '<option value="">Todos</option>' + [...new Set([...valores, actual].filter(Boolean))].sort().map(v => `<option>${esc(v)}</option>`).join('');
+      sel.value = actual;
+    }
+    function llenarFiltros() {
+      const todos = datos(busqueda ? busqueda.lista : state.historialSheets);
+      const delSelect = id => [...$(id).options].map(o => o.value);
+      opciones('hTurno', delSelect('turno'));
+      opciones('hTipo', [...delSelect('tipoParo'), ...todos.map(r => r.tipoParo)]);
+      opciones('hSeccion', [...state.arbol, ...todos].map(r => r.seccion));
+      opciones('hMaquina', [...state.arbol, ...todos].filter(r => !$('hSeccion').value || r.seccion === $('hSeccion').value).map(r => String(r.maquina || '')));
+      opciones('hPersona', [...state.personalList, ...todos.flatMap(personas)]);
+    }
+
     function renderHistory() {
-      const ahora = Date.now(), todos = datos();
+      const admin = sesion?.rol === 'admin';
+      if (!admin) busqueda = null;
+      $('hFiltros').classList.toggle('hidden', !admin);
+      if (admin) llenarFiltros();
+      const ahora = Date.now(), todos = datos(busqueda ? busqueda.lista : state.historialSheets);
+      const [turno, sec, maq, tipo, persona] = ['hTurno', 'hSeccion', 'hMaquina', 'hTipo', 'hPersona'].map(i => $(i).value);
       const items = todos.map(r => [r, momento(r)])
-        .filter(([, d]) => d && ahora - d <= TURNO_DIA && d <= ahora)
+        .filter(([r, d]) => d && (busqueda
+          ? d >= busqueda.desde && d <= busqueda.hasta && (!turno || r.turno === turno) && (!sec || r.seccion === sec)
+            && (!maq || String(r.maquina) === maq) && (!tipo || r.tipoParo === tipo) && (!persona || personas(r).includes(persona))
+          : ahora - d <= TURNO_DIA && d <= ahora))
         .sort((a, b) => b[1] - a[1]);
       const sinFecha = todos.filter(r => !momento(r)).length;
       const td = v => `<td class="px-4 py-3 text-slate-300">${esc(v || '-')}</td>`;
-      $('historyList').innerHTML = (items.map(([r]) => `<tr>${td(hora(r))}${td(r.turno)}${td(r.seccion)}${td(r.maquina)}${td(r.descripcion)}</tr>`).join('')
-        || '<tr><td colspan="5" class="text-center text-slate-400 py-8">Sin paros en las últimas 24 horas.</td></tr>')
-        + (sinFecha ? `<tr><td colspan="5" class="px-4 py-2 text-amber-300 text-xs">${sinFecha} registro(s) sin fecha no se muestran.</td></tr>` : '');
+      const cuando = (r, d) => busqueda ? `${d.toLocaleDateString('es-CL')} ${hora(r)}` : hora(r);
+      $('hTitulo').textContent = busqueda ? 'Resultado de la revisión' : 'Paros de las últimas 24 horas';
+      $('hTotal').textContent = `${items.length} paro(s). Tiempo total: ${duracion(suma(items, ([r]) => min(r)))}`;
+      $('historyList').innerHTML = (items.map(([r, d]) => `<tr>${td(cuando(r, d))}${td(r.turno)}${td(r.seccion)}${td(r.maquina)}${td(r.tipoParo)}${td(personas(r).join(', '))}${td(duracion(min(r)))}${td(r.descripcion)}</tr>`).join('')
+        || '<tr><td colspan="8" class="text-center text-slate-400 py-8">No hay paros para mostrar.</td></tr>')
+        + (sinFecha ? `<tr><td colspan="8" class="px-4 py-2 text-amber-300 text-xs">${sinFecha} registro(s) sin fecha no se muestran.</td></tr>` : '');
     }
+
+    $('hBuscar').addEventListener('click', async () => {
+      const a = $('hDesde').value, b = $('hHasta').value;
+      if (!a || !b || a > b) return showToast('Elige una fecha Desde y Hasta válidas.', 'warn');
+      const desde = new Date(a + 'T00:00'), hasta = new Date(b + 'T23:59:59');
+      $('hBuscar').disabled = true;
+      $('hBuscar').textContent = 'Buscando…';
+      try {
+        const data = await api({ action: 'buscarHistorial', desde: desde.toISOString(), hasta: hasta.toISOString() });
+        if (!data.ok) throw new Error(data.error);
+        busqueda = { desde, hasta, lista: data.historial };
+        renderHistory();
+      } catch (err) {
+        showToast('No se pudo buscar. Revisa la conexión y que el script tenga la versión nueva.', 'warn');
+      } finally {
+        $('hBuscar').disabled = false;
+        $('hBuscar').textContent = 'Buscar paros';
+      }
+    });
+    $('hLimpiar').addEventListener('click', () => {
+      busqueda = null;
+      $('hFiltros').querySelectorAll('input,select').forEach(e => e.value = '');
+      renderHistory();
+    });
+    ['hTurno', 'hSeccion', 'hMaquina', 'hTipo', 'hPersona'].forEach(i => $(i).addEventListener('change', renderHistory));
 
     function horasProg(maquinas, desde, hasta) {
       let t = 0;
@@ -1193,7 +1214,7 @@
     (() => {
       const form = document.getElementById('paroForm');
       const campos = ['seccion', 'maquina', 'parte', 'folioArt', 'horaLlamado', 'horaInicio', 'horaTermino',
-        'descripcion', 'resolucion', 'recepcion', 'operador', 'rutOperador'].map(id => document.getElementById(id));
+        'descripcion', 'resolucion', 'recepcion', 'operador'].map(id => document.getElementById(id));
       const checks = ['chkLimpieza', 'chkSinLubricantes', 'chkOperativa', 'chkRetiroBloqueos']
         .map(n => form.querySelector(`input[name="${n}"]`).closest('.space-y-3 > div'));
       const avance = document.createElement('div');
@@ -1206,7 +1227,7 @@
           el.classList.toggle('listo', ok);
           if (ok) listos++;
         };
-        campos.forEach(el => marcar(el, el.id === 'rutOperador' ? validarRutChileno(el.value) : !!el.value.trim()));
+        campos.forEach(el => marcar(el, !!el.value.trim()));
         checks.forEach(c => marcar(c, !!c.querySelector('input[type=radio]:checked')));
         const total = campos.length + checks.length;
         avance.innerHTML = `Datos críticos: ${listos} de ${total}<progress max="${total}" value="${listos}"></progress>`;
