@@ -22,7 +22,7 @@
 .dcols hr{position:absolute;left:0;right:0;border:0;border-top:2px dashed #B91C1C}
 .dcard table{width:100%;margin-bottom:10px}.dcard td,.dcard th{padding:6px;text-align:left;border-bottom:1px solid #D5DAE5}
 @media(min-width:900px){.dancho{grid-column:span 1}}
-#hFiltros .dgrid{margin:12px 0}#hFiltros label{font-weight:600;font-size:12px}#hFiltros input,#hFiltros select{height:36px;margin-top:4px;font-size:13px}
+#hFiltros .dgrid{margin:12px 0;grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){#hFiltros .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}#hFiltros label{font-weight:600;font-size:12px}#hFiltros input,#hFiltros select{height:36px;margin-top:4px;font-size:13px}
 .hacciones{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;border-top:1px solid #D5DAE5;padding-top:12px}
 .hacciones button{height:38px;padding:0 18px;border-radius:10px;font-size:13px;font-weight:700;border:1px solid #001F5B;cursor:pointer}
 #hBuscar{background:#001F5B;color:#fff}#hLimpiar{background:#fff;color:#001F5B}
@@ -357,6 +357,7 @@
           <label>Sección<select id="hSeccion"></select></label>
           <label>Máquina<select id="hMaquina"></select></label>
           <label>Tipo de paro<select id="hTipo"></select></label>
+          <label>Especialidad<select id="hEspecialidad"></select></label>
           <label>Persona<select id="hPersona"></select></label>
         </div>
         <div class="hacciones">
@@ -1003,6 +1004,7 @@
       opciones('hTipo', [...delSelect('tipoParo'), ...todos.map(r => r.tipoParo)]);
       opciones('hSeccion', [...state.arbol, ...todos].map(r => r.seccion));
       opciones('hMaquina', [...state.arbol, ...todos].filter(r => !$('hSeccion').value || r.seccion === $('hSeccion').value).map(r => String(r.maquina || '')));
+      opciones('hEspecialidad', [...[...$('especialidad').options].map(o => o.value), ...todos.map(r => r.especialidad)]);
       opciones('hPersona', [...state.personalList, ...todos.flatMap(personas)]);
     }
 
@@ -1012,11 +1014,11 @@
       $('hFiltros').classList.toggle('hidden', !admin);
       if (admin) llenarFiltros();
       const ahora = Date.now(), todos = datos(busqueda ? busqueda.lista : state.historialSheets);
-      const [turno, sec, maq, tipo, persona] = ['hTurno', 'hSeccion', 'hMaquina', 'hTipo', 'hPersona'].map(i => $(i).value);
+      const [turno, sec, maq, tipo, persona, esp] = ['hTurno', 'hSeccion', 'hMaquina', 'hTipo', 'hPersona', 'hEspecialidad'].map(i => $(i).value);
       const items = todos.map(r => [r, momento(r)])
         .filter(([r, d]) => d && (busqueda
           ? d >= busqueda.desde && d <= busqueda.hasta && (!turno || r.turno === turno) && (!sec || r.seccion === sec)
-            && (!maq || String(r.maquina) === maq) && (!tipo || r.tipoParo === tipo) && (!persona || personas(r).includes(persona))
+            && (!maq || String(r.maquina) === maq) && (!tipo || r.tipoParo === tipo) && (!persona || personas(r).includes(persona)) && (!esp || r.especialidad === esp)
           : ahora - d <= TURNO_DIA && d <= ahora))
         .sort((a, b) => b[1] - a[1]);
       const sinFecha = todos.filter(r => !momento(r)).length;
@@ -1052,7 +1054,7 @@
       $('hFiltros').querySelectorAll('input,select').forEach(e => e.value = '');
       renderHistory();
     });
-    ['hTurno', 'hSeccion', 'hMaquina', 'hTipo', 'hPersona'].forEach(i => $(i).addEventListener('change', renderHistory));
+    ['hTurno', 'hSeccion', 'hMaquina', 'hTipo', 'hPersona', 'hEspecialidad'].forEach(i => $(i).addEventListener('change', renderHistory));
 
     function horasProg(maquinas, desde, hasta) {
       let t = 0;
