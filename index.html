@@ -22,6 +22,12 @@
 .dcols hr{position:absolute;left:0;right:0;border:0;border-top:2px dashed #B91C1C}
 .dcard table{width:100%;margin-bottom:10px}.dcard td,.dcard th{padding:6px;text-align:left;border-bottom:1px solid #D5DAE5}
 @media(min-width:900px){.dancho{grid-column:span 1}}
+#hFiltros .dgrid{margin:12px 0}#hFiltros label{font-weight:600;font-size:12px}#hFiltros input,#hFiltros select{height:36px;margin-top:4px;font-size:13px}
+.hacciones{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;border-top:1px solid #D5DAE5;padding-top:12px}
+.hacciones button{height:38px;padding:0 18px;border-radius:10px;font-size:13px;font-weight:700;border:1px solid #001F5B;cursor:pointer}
+#hBuscar{background:#001F5B;color:#fff}#hLimpiar{background:#fff;color:#001F5B}
+.hacciones button:hover{filter:brightness(1.15)}#hLimpiar:hover{filter:none;background:#EEF1F8}.hacciones button:focus-visible{outline:3px solid #2F5BFF;outline-offset:2px}.hacciones button:disabled{opacity:.6;cursor:wait}
+@media(max-width:480px){.hacciones button{flex:1}}
 </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-blue-500/30">
@@ -342,20 +348,20 @@
 
     <!-- TAB 2: HISTORIAL -->
     <section id="tab-history" class="hidden space-y-4">
-      <div id="hFiltros" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-blue-400">Revisión de paros (administrador)</h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <label class="block text-xs font-medium text-slate-300">Desde<input id="hDesde" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></label>
-          <label class="block text-xs font-medium text-slate-300">Hasta<input id="hHasta" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></label>
-          <label class="block text-xs font-medium text-slate-300">Turno<select id="hTurno" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select></label>
-          <label class="block text-xs font-medium text-slate-300">Sección<select id="hSeccion" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select></label>
-          <label class="block text-xs font-medium text-slate-300">Máquina<select id="hMaquina" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select></label>
-          <label class="block text-xs font-medium text-slate-300">Tipo de paro<select id="hTipo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select></label>
-          <label class="block text-xs font-medium text-slate-300">Persona<select id="hPersona" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></select></label>
+      <div id="hFiltros" class="hidden dcard">
+        <h3>Revisión de paros</h3><small>Solo administrador. Elige las fechas y afina con las listas.</small>
+        <div class="dgrid">
+          <label>Desde<input id="hDesde" type="date"></label>
+          <label>Hasta<input id="hHasta" type="date"></label>
+          <label>Turno<select id="hTurno"></select></label>
+          <label>Sección<select id="hSeccion"></select></label>
+          <label>Máquina<select id="hMaquina"></select></label>
+          <label>Tipo de paro<select id="hTipo"></select></label>
+          <label>Persona<select id="hPersona"></select></label>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" id="hBuscar" class="px-4 py-2 rounded-lg bg-blue-600 text-sm font-semibold text-white">Buscar paros</button>
-          <button type="button" id="hLimpiar" class="px-4 py-2 rounded-lg border border-slate-700 text-sm text-slate-200">Volver a últimas 24 h</button>
+        <div class="hacciones">
+          <button type="button" id="hBuscar">Buscar paros</button>
+          <button type="button" id="hLimpiar">Volver a últimas 24 h</button>
         </div>
       </div>
             <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
